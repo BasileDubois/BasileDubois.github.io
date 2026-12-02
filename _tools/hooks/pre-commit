@@ -1,0 +1,4 @@
+#!/bin/sh
+# Runs before every commit: refreshes the copies of the papers' PDFs in downloads/
+# and adds them to the commit. See _tools/mirror-pdfs.sh.
+exec sh _tools/mirror-pdfs.sh --sync

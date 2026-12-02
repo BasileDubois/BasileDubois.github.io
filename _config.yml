@@ -1,65 +1,53 @@
-### your site title here
+# Site settings. You rarely need to touch this file.
 
 title: Basile Dubois
-description: Assistant Professor | McGill Desautels Faculty of Management 
-baseurl:  #name of GitHub repository
-url: "https://basiledubois.com" #custom url to be used instead of GitHub repository
-email: "basile.dubois@tse-fr.eu"
+role: Assistant Professor of Finance
+affiliation: McGill University · Desautels Faculty of Management
+affiliation_url: https://www.mcgill.ca/desautels/research/specializations/finance
+description: Assistant Professor of Finance, McGill Desautels Faculty of Management
+email: basile.dubois@mcgill.ca
+cv: /downloads/BDCV.pdf
+photo: /assets/profile.jpg
+url: "https://basiledubois.com"
 
-# Pagination
-paginate: 20
-permalink: /blog/:year/:title/
-paginate_path: /blog/page:num/
+# Extra buttons next to Email and CV (optional). Remove the # to use.
+links:
+#  - name: Google Scholar
+#    url: https://scholar.google.com/citations?user=...
+#  - name: LinkedIn
+#    url: https://www.linkedin.com/in/...
 
-# Social media links in footer
-twitter: "#"
-linkedin: "#"
-stackoverflow: "#"
-github: "#"
-researchgate: "#"
+# Research sections, in the order they appear on the page.
+# Each one is a folder; every subfolder inside it is one paper.
+# A section with no paper in it is not displayed.
+sections:
+  - folder: publications
+    title: Publications
+    draft_dates: false   # a published paper shows its journal, not "Draft: ..."
+  - folder: working-papers
+    title: Working papers
+  - folder: work-in-progress
+    title: Work in progress
 
+# The list at the top of the research part: the papers whose `updated:` date is
+# less than `months` months old on the day the site is built (that is, at the last
+# push), newest first. `show` is the maximum number listed.
+# When no draft is recent enough, the list is not displayed.
+latest_drafts:
+  title: Latest drafts
+  months: 12
+  show: 4
 
-
-# Markdown
-highlighter: rouge
+# ---- plumbing ----
 markdown: kramdown
-
-# Tracker
-analytics:
-
-# optimization -> compress.html
-compress_html:
-  clippings: [html,div, p, ul, td, h1, h2, h3, h4,link, meta, footer, nav, img, header, hr, br, head, style, li, ul, ol, time, main, script, title]
-  comments: ["<!-- ", " -->"]
-  endings: [all]
-  ignore:
-    envs: [local]
-  blanklines: false
-  profile: false
-  startings: []
-
-#collection
-collections:
-  projects:
-    output: true
-    permalink: /projects/:name/
-  teaching:
-    output: true
-    permalink: /teaching/:name/
-
-sass:
-  sass_dir: /assets/css/_sass
-  style: compressed
-
-include:
-  - _pages
-
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: stub
 exclude:
   - README.md
-  - LICENSE.md
-
-plugins:
-  - jekyll-seo-tag
-  - jekyll-paginate
-  - jekyll-email-protect
-  - jekyll-target-blank
+  - preview.command
+  # Parked projects: kept in the repository, nothing in this folder goes on the website.
+  # Move a paper's folder back into a section folder to show it again.
+  - dormant-work-in-progress

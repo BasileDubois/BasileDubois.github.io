@@ -1,0 +1,26 @@
+---
+layout: none
+permalink: /404.html
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Page moved · {{ site.title }}</title>
+  <link rel="stylesheet" href="/assets/style.css">
+  <script>
+    // The site is now a single page: send old addresses to the matching section.
+    var p = location.pathname.toLowerCase();
+    if (p.indexOf("/blog") === 0 || p.indexOf("/projects") === 0) location.replace("/#research");
+    else if (p.indexOf("/teaching") === 0) location.replace("/#teaching");
+  </script>
+</head>
+<body>
+  <main class="wrap notfound">
+    <h1>This page has moved</h1>
+    <p>Everything now lives on a single page: <a href="/">{{ site.url | remove: "https://" }}</a>.</p>
+  </main>
+</body>
+</html>

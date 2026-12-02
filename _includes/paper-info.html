@@ -1,0 +1,64 @@
+{%- comment -%}
+  Works out everything about one paper from its folder.
+  In:  include.paper   the paper's .md page
+  Out: slug            anchor on the page (from the folder name)
+       paper_title     title from the .md, or the folder name if missing
+       paper_url       `link:` from the .md if given, else the first PDF in the folder.
+                       A PDF in the folder is linked at /downloads/<file name> when its copy
+                       is there (made at each commit by _tools/mirror-pdfs.sh), so the address
+                       survives moving the folder to another section.
+       paper_is_pdf    whether paper_url ends in .pdf
+       figures         every image in the folder, in file-name order
+{%- endcomment -%}
+{%- assign pp = include.paper -%}
+{%- assign bits = pp.path | split: "/" -%}
+{%- capture folder -%}/{{ bits[0] }}/{{ bits[1] }}/{%- endcapture -%}
+{%- assign slug = bits[1] | slugify -%}
+{%- capture folder_title -%}{{ bits[1] | replace: "-", " " | replace: "_", " " | capitalize }}{%- endcapture -%}
+{%- assign paper_title = pp.title | default: folder_title -%}
+
+{%- assign image_types = ".png,.jpg,.jpeg,.gif,.svg,.webp,.avif" | split: "," -%}
+{%- assign paper_url = nil -%}
+{%- assign figures = "" | split: "" -%}
+{%- for f in site.static_files -%}
+  {%- assign head = f.path | slice: 0, folder.size -%}
+  {%- if head == folder -%}
+    {%- assign rest = f.path | remove_first: folder -%}
+    {%- unless rest contains "/" -%}
+      {%- assign ext = f.extname | downcase -%}
+      {%- if ext == ".pdf" -%}
+        {%- unless paper_url -%}
+          {%- assign copy_path = "/downloads/" | append: f.name -%}
+          {%- assign copy = site.static_files | where: "path", copy_path | first -%}
+          {%- if copy -%}{%- assign paper_url = copy_path | relative_url -%}
+          {%- else -%}{%- assign paper_url = f.path | relative_url -%}
+          {%- endif -%}
+        {%- endunless -%}
+      {%- elsif image_types contains ext -%}
+        {%- assign figures = figures | push: f.path -%}
+      {%- endif -%}
+    {%- endunless -%}
+  {%- endif -%}
+{%- endfor -%}
+
+{%- if pp.link -%}
+  {%- assign first_char = pp.link | slice: 0 -%}
+  {%- if pp.link contains "://" -%}
+    {%- assign paper_url = pp.link -%}
+  {%- elsif first_char == "/" -%}
+    {%- assign paper_url = pp.link | relative_url -%}
+  {%- else -%}
+    {%- comment -%} a bare file name: one of the files in the paper's own folder {%- endcomment -%}
+    {%- assign copy_path = "/downloads/" | append: pp.link -%}
+    {%- assign copy = site.static_files | where: "path", copy_path | first -%}
+    {%- if copy -%}{%- assign paper_url = copy_path | relative_url -%}
+    {%- else -%}{%- assign paper_url = folder | append: pp.link | relative_url -%}
+    {%- endif -%}
+  {%- endif -%}
+{%- endif -%}
+
+{%- assign paper_is_pdf = false -%}
+{%- if paper_url -%}
+  {%- assign tail = paper_url | downcase | slice: -4, 4 -%}
+  {%- if tail == ".pdf" -%}{%- assign paper_is_pdf = true -%}{%- endif -%}
+{%- endif -%}

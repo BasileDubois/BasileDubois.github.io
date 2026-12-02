@@ -1,6 +1,6 @@
-_site
-.sass-cache
-.jekyll-cache
+_site/
+_preview/
+.sass-cache/
+.jekyll-cache/
 .jekyll-metadata
-vendor
-Gemfile.lock
+.DS_Store

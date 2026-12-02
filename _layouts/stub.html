@@ -1,0 +1,24 @@
+{%- comment -%}
+  Every paper/course .md also produces its own tiny page; nobody is meant to land on it.
+  If someone does, send them to the matching spot on the one-pager.
+{%- endcomment -%}
+{%- assign bits = page.path | split: "/" -%}
+{%- assign target = "/" | relative_url -%}
+{%- if bits[0] == "teaching" -%}
+  {%- assign target = "/#teaching" | relative_url -%}
+{%- elsif bits.size == 3 -%}
+  {%- assign target = bits[1] | slugify | prepend: "/#" | relative_url -%}
+{%- endif -%}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex">
+  <title>{{ page.title | default: site.title }}</title>
+  <link rel="canonical" href="{{ site.url }}/">
+  <meta http-equiv="refresh" content="0; url={{ target }}">
+</head>
+<body>
+  <p><a href="{{ target }}">{{ page.title | default: site.title }}</a></p>
+</body>
+</html>

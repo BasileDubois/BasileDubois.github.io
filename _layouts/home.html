@@ -1,0 +1,206 @@
+{%- comment -%}
+  The whole one-pager. Nothing here needs editing to add or change a paper:
+  it reads the section folders listed in _config.yml and builds itself.
+{%- endcomment -%}
+
+{%- comment -%}
+  ---- "Latest drafts" only lists drafts dated on or after `cutoff` (a YYYYMMDD number):
+       the day the site is built minus the number of months set in _config.yml ----
+{%- endcomment -%}
+{%- assign months_back = site.latest_drafts.months | default: 12 -%}
+{%- assign this_year = site.time | date: "%Y" | plus: 0 -%}
+{%- assign this_month = site.time | date: "%m" | plus: 0 -%}
+{%- assign this_day = site.time | date: "%d" | plus: 0 -%}
+{%- assign month_count = this_year | times: 12 | plus: this_month | minus: 1 | minus: months_back -%}
+{%- assign cutoff_year = month_count | divided_by: 12 -%}
+{%- assign cutoff_month = month_count | modulo: 12 | plus: 1 -%}
+{%- assign cutoff = cutoff_month | times: 100 | plus: this_day -%}
+{%- assign cutoff = cutoff_year | times: 10000 | plus: cutoff -%}
+
+{%- comment -%} ---- Research: one block per section folder that contains papers ---- {%- endcomment -%}
+{%- assign latest_keys = "" | split: "" -%}
+{%- assign paper_count = 0 -%}
+{%- capture research_html -%}
+{%- for section in site.sections -%}
+  {%- assign keys = "" | split: "" -%}
+  {%- assign seen = "|" -%}
+  {%- for p in site.pages -%}
+    {%- assign bits = p.path | split: "/" -%}
+    {%- if bits.size == 3 and bits[0] == section.folder -%}
+      {%- assign ext = p.name | split: "." | last | downcase -%}
+      {%- capture mark -%}|{{ bits[1] }}|{%- endcapture -%}
+      {%- if ext == "md" or ext == "markdown" -%}
+        {%- unless seen contains mark -%}
+          {%- assign seen = seen | append: bits[1] | append: "|" -%}
+          {%- comment -%}
+            Sort key: papers with `order:` first (1, 2, 3…), then newest draft first.
+            The folder name settles ties, so the order never depends on the computer building the site.
+          {%- endcomment -%}
+          {%- assign ymd = p.updated | date: "%Y%m%d" | plus: 0 -%}
+          {%- if p.order -%}
+            {%- assign rank = p.order | plus: 100000 -%}
+            {%- capture key -%}A{{ rank }}|{{ bits[1] }}|{{ forloop.index0 }}{%- endcapture -%}
+          {%- else -%}
+            {%- assign rank = 99999999 | minus: ymd -%}
+            {%- capture key -%}B{{ rank }}|{{ bits[1] }}|{{ forloop.index0 }}{%- endcapture -%}
+          {%- endif -%}
+          {%- assign keys = keys | push: key -%}
+          {%- if ymd >= cutoff -%}
+            {%- capture key -%}{{ ymd }}|{{ bits[1] }}|{{ forloop.index0 }}{%- endcapture -%}
+            {%- assign latest_keys = latest_keys | push: key -%}
+          {%- endif -%}
+        {%- endunless -%}
+      {%- endif -%}
+    {%- endif -%}
+  {%- endfor -%}
+  {%- if keys.size > 0 -%}
+    {%- assign keys = keys | sort -%}
+    {%- assign paper_count = paper_count | plus: keys.size %}
+  <section class="block" id="{{ section.folder | slugify }}">
+    <h2>{{ section.title }}</h2>
+    {%- for key in keys -%}
+      {%- assign i = key | split: "|" | last | plus: 0 -%}
+      {%- assign current = site.pages[i] -%}
+      {%- include paper.html paper=current dates=section.draft_dates -%}
+    {%- endfor %}
+  </section>
+  {%- endif -%}
+{%- endfor -%}
+{%- endcapture -%}
+
+{%- comment -%} ---- Latest drafts: the recent enough papers, newest `updated:` date first ---- {%- endcomment -%}
+{%- assign latest_keys = latest_keys | sort | reverse -%}
+{%- assign latest_max = site.latest_drafts.show | default: 4 -%}
+{%- capture latest_html -%}
+{%- for key in latest_keys limit: latest_max -%}
+  {%- assign i = key | split: "|" | last | plus: 0 -%}
+  {%- assign current = site.pages[i] -%}
+  {%- include paper-info.html paper=current %}
+      <li>
+        <time datetime="{{ current.updated | date: '%Y-%m-%d' }}">{{ current.updated | date: "%b %Y" }}</time>
+        <span class="u-main"><a class="u-title" href="#{{ slug }}">{{ paper_title | escape }}</a>
+          {%- if current.coauthors %} <span class="u-co">with {{ current.coauthors | markdownify | strip_html | strip }}</span>{% endif -%}
+        </span>
+        {%- if paper_url %}<a class="pill" href="{{ paper_url }}">{% if paper_is_pdf %}PDF{% else %}Link{% endif %}</a>{% endif %}
+      </li>
+{%- endfor -%}
+{%- endcapture -%}
+
+{%- comment -%}
+  ---- Teaching: one entry per course, newest name first. A course is either a single .md in
+       teaching/, or a folder in teaching/ holding a .md and the course's files ----
+{%- endcomment -%}
+{%- assign courses = "" | split: "" -%}
+{%- for p in site.pages -%}
+  {%- assign bits = p.path | split: "/" -%}
+  {%- if bits[0] == "teaching" -%}
+    {%- if bits.size == 2 or bits.size == 3 -%}
+      {%- assign ext = p.name | split: "." | last | downcase -%}
+      {%- if ext == "md" or ext == "markdown" -%}{%- assign courses = courses | push: p -%}{%- endif -%}
+    {%- endif -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- assign courses = courses | sort: "path" | reverse -%}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ site.title }} · {{ site.description }}</title>
+  <meta name="description" content="{{ site.title }}, {{ site.description }}.">
+  <link rel="canonical" href="{{ site.url }}/">
+  <meta property="og:type" content="profile">
+  <meta property="og:title" content="{{ site.title }}">
+  <meta property="og:description" content="{{ site.description }}">
+  <meta property="og:url" content="{{ site.url }}/">
+  <meta property="og:image" content="{{ site.url }}{{ site.photo }}">
+  <link rel="icon" href="{{ '/favicon.ico' | relative_url }}" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="{{ '/favicon-32x32.png' | relative_url }}">
+  <link rel="apple-touch-icon" href="{{ '/apple-touch-icon.png' | relative_url }}">
+  <link rel="manifest" href="{{ '/site.webmanifest' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/assets/style.css' | relative_url }}?v={{ site.time | date: '%s' }}">
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "Person", "name": {{ site.title | jsonify }}, "jobTitle": {{ site.role | jsonify }}, "affiliation": {"@type": "Organization", "name": "McGill University"}, "url": {{ site.url | jsonify }}, "image": {{ site.url | append: site.photo | jsonify }}}
+  </script>
+</head>
+<body>
+
+<nav class="topbar" aria-label="Sections">
+  <div class="topbar-inner">
+    <a class="brand" href="#top">{{ site.title }}</a>
+    <div class="navlinks">
+      {%- if paper_count > 0 %}<a href="#research">Research</a>{% endif -%}
+      {%- if courses.size > 0 %}<a href="#teaching">Teaching</a>{% endif -%}
+      {%- if site.cv %}<a href="{{ site.cv | relative_url }}">CV</a>{% endif -%}
+      <a href="mailto:{{ site.email }}">Contact</a>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap" id="top">
+
+  <header class="hero">
+    <div class="hero-text">
+      <h1>{{ site.title }}</h1>
+      <p class="role">
+        <strong>{{ site.role }}</strong><br>
+        {% if site.affiliation_url %}<a href="{{ site.affiliation_url }}">{{ site.affiliation }}</a>{% else %}{{ site.affiliation }}{% endif %}
+      </p>
+      <p class="actions">
+        <a class="btn" href="mailto:{{ site.email }}">{{ site.email }}</a>
+        {%- if site.cv %}<a class="btn" href="{{ site.cv | relative_url }}">CV</a>{% endif -%}
+        {%- for item in site.links %}<a class="btn" href="{{ item.url }}">{{ item.name }}</a>{% endfor %}
+      </p>
+    </div>
+    {%- if site.photo %}
+    <img class="portrait" src="{{ site.photo | relative_url }}" alt="Portrait of {{ site.title }}" width="240" height="240">
+    {%- endif %}
+  </header>
+
+  <section class="bio">
+    {{ content }}
+  </section>
+
+  <div id="research">
+  {%- assign latest_text = latest_html | strip -%}
+  {%- if latest_text != "" %}
+  <section class="block" id="latest-drafts">
+    <h2>{{ site.latest_drafts.title | default: "Latest drafts" }}</h2>
+    <ul class="updates">
+      {{ latest_html }}
+    </ul>
+  </section>
+  {%- endif %}
+
+  {{ research_html }}
+  </div>
+
+  {%- if courses.size > 0 %}
+  <section class="block" id="teaching">
+    <h2>Teaching</h2>
+    {%- for course in courses %}
+    {%- comment -%} Links written as ./file.pdf in a course's .md point to the files next to it. {%- endcomment -%}
+    {%- capture course_base -%}href="{{ course.path | split: "/" | pop | join: "/" | prepend: "/" | append: "/" | relative_url }}{%- endcapture %}
+    <details class="course"{% if course.open %} open{% endif %}>
+      <summary>
+        <span class="c-title">{{ course.title | escape }}</span>
+        <span class="c-desc">
+          {%- if course.institution %}{{ course.institution | escape }}{% endif -%}
+          {%- if course.institution and course.description %} · {% endif -%}
+          {%- if course.description %}{{ course.description | escape }}{% endif -%}
+        </span>
+      </summary>
+      <div class="c-body">{{ course.content | markdownify | replace: 'href="./', course_base }}</div>
+    </details>
+    {%- endfor %}
+  </section>
+  {%- endif %}
+
+</main>
+
+<footer class="wrap footer">
+  <p>&copy; {{ site.time | date: "%Y" }} {{ site.title }} · Last updated {{ site.time | date: "%B %-d, %Y" }}</p>
+</footer>
+
+</body>
+</html>

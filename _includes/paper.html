@@ -1,0 +1,51 @@
+{%- comment -%}
+  One paper on the page: title (links to the PDF), details line, abstract, graph(s), comments.
+  The .md body is the abstract; whatever follows a "## Comments" heading is the comments.
+{%- endcomment -%}
+{%- include paper-info.html paper=include.paper -%}
+{%- assign pp = include.paper -%}
+
+{%- assign body = pp.content | markdownify -%}
+{%- assign abstract = body -%}
+{%- assign comments = "" -%}
+{%- assign level = nil -%}
+{%- if body contains '<h2 id="comments">' -%}{%- assign level = "h2" -%}
+{%- elsif body contains '<h1 id="comments">' -%}{%- assign level = "h1" -%}
+{%- elsif body contains '<h3 id="comments">' -%}{%- assign level = "h3" -%}
+{%- endif -%}
+{%- if level -%}
+  {%- capture opening -%}<{{ level }} id="comments">{%- endcapture -%}
+  {%- capture closing -%}</{{ level }}>{%- endcapture -%}
+  {%- assign halves = body | split: opening -%}
+  {%- assign abstract = halves[0] -%}
+  {%- assign comments = halves[1] | split: closing | shift | join: closing -%}
+{%- endif -%}
+{%- assign abstract_text = abstract | strip -%}
+{%- assign comments_text = comments | strip -%}
+{%- assign has_meta = false -%}
+{%- if pp.coauthors or pp.status or paper_url -%}{%- assign has_meta = true -%}{%- endif -%}
+{%- if pp.updated and include.dates != false -%}{%- assign has_meta = true -%}{%- endif -%}
+
+<article class="paper" id="{{ slug }}">
+  <h3>{% if paper_url %}<a href="{{ paper_url }}">{{ paper_title | escape }}</a>{% else %}{{ paper_title | escape }}{% endif %}</h3>
+  {%- if has_meta %}
+  <p class="meta">
+    {%- if pp.coauthors %}<span>with {{ pp.coauthors | markdownify | remove: "<p>" | remove: "</p>" | strip }}</span>{% endif -%}
+    {%- if pp.status %}<span>{{ pp.status | escape }}</span>{% endif -%}
+    {%- if pp.updated and include.dates != false %}<span>Draft: {{ pp.updated | date: "%B %Y" }}</span>{% endif -%}
+    {%- if paper_url %}<a class="pill" href="{{ paper_url }}">{% if paper_is_pdf %}PDF{% else %}Link{% endif %}</a>{% endif -%}
+  </p>
+  {%- endif -%}
+  {%- if abstract_text != "" %}
+  <div class="abstract">{{ abstract }}</div>
+  {%- endif -%}
+  {%- for fig in figures %}
+  <figure>
+    <a href="{{ fig | relative_url }}" title="Open the figure at full size"><img src="{{ fig | relative_url }}" alt="Figure from {{ paper_title | escape }}" loading="lazy"></a>
+    {%- if pp.caption and forloop.last %}<figcaption>{{ pp.caption | markdownify | remove: "<p>" | remove: "</p>" | strip }}</figcaption>{% endif %}
+  </figure>
+  {%- endfor -%}
+  {%- if comments_text != "" %}
+  <div class="comments">{{ comments }}</div>
+  {%- endif %}
+</article>

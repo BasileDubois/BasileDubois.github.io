@@ -1,17 +1,9 @@
 ---
-layout: about
-permalink: /
-profile:
-  align: right
-  image: profile.png
-published: true
+layout: home
 ---
 
-Hello there, welcome to my personal page! I am an Assistant Professor of Finance at [McGill Desautels Faculty of Management](https://www.mcgill.ca/desautels/research/specializations/finance).  I hold a PhD from [Toulouse School of Economics](https://www.tse-fr.eu){:target="_blank"}.
+Hello there, welcome to my personal page! I am an Assistant Professor of Finance at [McGill Desautels Faculty of Management](https://www.mcgill.ca/desautels/research/specializations/finance). I hold a PhD from [Toulouse School of Economics](https://www.tse-fr.eu){:target="_blank"}.
 
-I exploit **structural models and demand systems** to explore empirical economic questions in **financial intermediation** and **corporate governance**. My recent research explores the impact of large scale asset purchases, also known as Quantitative Easing, and its [interaction with bank regulation]({{site.url}}/downloads/JMP.pdf). 
+I exploit **structural models** to explore empirical economic questions in **finance**. My recent research explores the impact of large-scale asset purchases, also known as Quantitative Easing, and their [interaction with bank regulation](/downloads/JMP.pdf), as well as the [systemic effect of the growth of private credit on the credit cycle](/downloads/SpecializedLending.pdf). I am also currently interested in what drives the deposit franchise, and in where the value created by mergers actually comes from.
 
-You can check out my [research]({{site.baseurl}}/blog/){:target="blank} or have a look at my [research statement]({{site.baseurl}}/ResearchStatement/) for further information. You will find the code for a given project at the end of its related blog post in the [research]({{site.baseurl}}/blog/) section. 
-
-Do not hesitate to [contact me](mailto:basile.dubois@mcgill.ca) if you have any question, comment or thought about my research. Discussing ideas is 90% of the fun of Academia!
-
+Do not hesitate to [contact me](mailto:basile.dubois@mcgill.ca) if you have any questions, comments or thoughts about my research. Discussing ideas is 90% of the fun of academia!

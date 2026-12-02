@@ -1,4 +1,0 @@
----
-redirect: /downloads/BDCV.pdf
----
-
