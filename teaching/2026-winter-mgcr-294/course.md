@@ -10,11 +10,6 @@ open: true
 - [Business Case 1: Covid](./MGCR294_Business_Case_1.pdf)
 - [Business Case 2: Covid Inflation & The FOMC](./MGCR294_Business_Case_2.pdf)
 
-## Problem sets
-
-- [Practice problems for chapters 8 and 9](./MGCR294_Practice_Problems_Ch8-9.pdf) · [Solutions](./MGCR294_Practice_Problems_Ch8-9_Solutions.pdf)
-- [Practice problems for chapters 12, 13 and 14](./MGCR294_Practice_Problems_Ch12-14.pdf) · [Solutions](./MGCR294_Practice_Problems_Ch12-14_Solutions.pdf)
-
 ## Exams
 
 - [Mock midterm](./MGCR294_Mock_Midterm.pdf) · [Solution](./MGCR294_Mock_Midterm_Solution.pdf)
