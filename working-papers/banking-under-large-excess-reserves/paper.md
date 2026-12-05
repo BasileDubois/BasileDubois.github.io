@@ -4,7 +4,7 @@ coauthors: "[Paul Rintamäki](https://sites.google.com/view/paulrintamaki)"
 status: Working paper, 2024
 updated: 2025-04-04
 order: 1
-caption: "Weighted average leverage-liquidity constraint gap between lenders and borrowers of reserves. Lenders were consistently more liquid relative to their leverage than borrowers."
+caption: "Weighted average leverage-liquidity constraint gap between lenders and borrowers of reserves. Lenders consistently had more slack in their liquidity coverage ratio, relative to their leverage ratio, than borrowers. This supports the model: the gap between the two groups shows that, when reserves are lent on the interbank market, there are gains from trade in relaxing the borrowers' liquidity coverage ratio."
 ---
 
 We examine the effects of quantitative easing (QE) on bank lending in the Eurozone. QE has substantially increased central bank reserves held by commercial banks and raised the volume of short-term wholesale
